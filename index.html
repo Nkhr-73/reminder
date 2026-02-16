@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reminder</title>
+<style>
+body {
+  font-family: sans-serif;
+  max-width: 600px;
+  margin: 40px auto;
+  background: #f4f4f4;
+}
+h1 { text-align: center; }
+input, button {
+  padding: 8px;
+  margin: 5px 0;
+}
+.task {
+  background: white;
+  padding: 10px;
+  margin-top: 10px;
+  border-radius: 8px;
+}
+small { color: gray; }
+</style>
+</head>
+<body>
+
+<h1>リマインダー</h1>
+
+<input type="text" id="taskInput" placeholder="やること">
+<br>
+<input type="datetime-local" id="dateInput">
+<br>
+<button onclick="addTask()">追加</button>
+<button onclick="downloadTasks()">ダウンロード</button>
+
+<div id="taskList"></div>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+function saveTasks() {
+  localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+function renderTasks() {
+  const list = document.getElementById("taskList");
+  list.innerHTML = "";
+  tasks.forEach((task, index) => {
+    list.innerHTML += `
+      <div class="task">
+        <strong>${task.text}</strong><br>
+        <small>${task.date}</small><br>
+        <button onclick="deleteTask(${index})">削除</button>
+      </div>
+    `;
+  });
+}
+
+function addTask() {
+  const text = document.getElementById("taskInput").value;
+  const date = document.getElementById("dateInput").value;
+  if (!text || !date) return alert("全部入力して");
+
+  tasks.push({ text, date });
+  saveTasks();
+  renderTasks();
+
+  document.getElementById("taskInput").value = "";
+  document.getElementById("dateInput").value = "";
+}
+
+function deleteTask(index) {
+  tasks.splice(index, 1);
+  saveTasks();
+  renderTasks();
+}
+
+function downloadTasks() {
+  if (tasks.length === 0) return alert("タスクがない");
+
+  const dataStr = JSON.stringify(tasks, null, 2);
+  const blob = new Blob([dataStr], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "reminder-data.json";
+  a.click();
+
+  URL.revokeObjectURL(url);
+}
+
+renderTasks();
+</script>
+
+</body>
+</html>
